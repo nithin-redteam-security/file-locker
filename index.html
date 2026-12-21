@@ -27,6 +27,8 @@ button.action{flex:1;padding:15px;border:0;border-radius:12px;font-size:1rem;fon
 button:disabled{opacity:.5;cursor:not-allowed}
 #lockBtn{background:var(--amber);color:#1a1100}#unlockBtn{background:var(--sky);color:#082f49}
 .warn{background:#451a03;border:1px solid #b45309;color:#fde68a;border-radius:12px;padding:13px;margin-top:20px}
+#downloads{display:grid;gap:10px;margin-top:16px}
+.dl-btn{display:block;text-align:center;padding:15px;border-radius:12px;background:#22c55e;color:#052e16;font-weight:800;text-decoration:none;font-size:1rem}
 #msg{margin-top:16px;min-height:1.5em;font-weight:600;white-space:pre-line}
 #msg.err{color:#fca5a5}#msg.ok{color:#86efac}
 footer{color:var(--mute);font-size:.88rem;margin-top:18px;text-align:center}
@@ -64,6 +66,7 @@ footer{color:var(--mute);font-size:.88rem;margin-top:18px;text-align:center}
 
   <div class="warn">⚠️ <strong data-i18n="warnTitle"></strong> <span data-i18n="warn"></span></div>
   <p id="msg" role="status" aria-live="polite"></p>
+  <div id="downloads"></div>
   <footer data-i18n="footer"></footer>
 </main>
 <script>
@@ -75,8 +78,8 @@ const MAGIC=new TextEncoder().encode("FLKR1"), ITERATIONS=600000;
 const $=id=>document.getElementById(id);
 let lang=localStorage.getItem("fl-lang")==="ta"?"ta":"en";
 const T={
- en:{sub:"Password-protect files fully offline. Nothing leaves this device.",drop:"Tap to choose files, or drag & drop here",dropHint:"Lock any files · Unlock .flock files · Multiple files supported",pw:"Password",pw2:"Confirm password (locking only)",pw2Hint:"Type the same password again when locking.",lock:"🔒 Lock files",unlock:"🔓 Unlock files",warnTitle:"Forgotten password = file lost forever.",warn:"There is no recovery and nobody can open it for you. Keep your original files safe — File Locker never deletes them.",footer:"AES-256-GCM · PBKDF2-SHA-256 (600,000 rounds) · No server · No tracking",choose:"Please choose at least one file first.",enterPw:"Please enter a password.",mismatch:"Passwords do not match. Please type the same password twice.",weak:"Password is too weak. Use at least 8 characters with letters and numbers.",notFlock:"is not a File Locker (.flock) file.",wrong:"Wrong password, or file changed/damaged. Nothing was output for:",doneLock:"Locked ✅ Downloaded:",doneUnlock:"Unlocked ✅ Downloaded:",working:"Working… please wait.",strength:["Very weak","Weak","Okay","Strong","Very strong"],files:"file(s) selected"},
- ta:{sub:"Password vachu files-a offline-la protect pannunga. Edhuvum indha device-a vittu veliya pogadhu.",drop:"Files choose panna tap pannunga, illa inga drag & drop pannunga",dropHint:"Endha file-um lock pannalam · .flock files unlock pannalam · Pala files support iruku",pw:"Password",pw2:"Password marupadiyum type pannunga (lock panna mattum)",pw2Hint:"Lock pandrappo adhe password-a rendu thadava type pannunga.",lock:"🔒 Files lock pannu",unlock:"🔓 Files unlock pannu",warnTitle:"Password marandha file eppovum kidaikadhu.",warn:"Recovery kedayadhu, yaaralum open panna mudiyadhu. Original files-a safe-aa vechukonga — File Locker adha delete pannadhu.",footer:"AES-256-GCM · PBKDF2-SHA-256 (600,000 rounds) · Server illa · Tracking illa",choose:"Mudhal-la oru file-avadhu choose pannunga.",enterPw:"Password type pannunga.",mismatch:"Rendu password-um onnu illa. Adhe password-a rendu thadava type pannunga.",weak:"Password romba weak. Kurainjadhu 8 characters, letters + numbers use pannunga.",notFlock:"File Locker (.flock) file illa.",wrong:"Password thappu, illa file change/damage aayidhu. Output edhuvum varala:",doneLock:"Lock aayidhu ✅ Download:",doneUnlock:"Unlock aayidhu ✅ Download:",working:"Work nadakudhu… konjam wait pannunga.",strength:["Romba weak","Weak","Okay","Strong","Romba strong"],files:"file(s) choose panniyachu"}
+ en:{sub:"Password-protect files fully offline. Nothing leaves this device.",drop:"Tap to choose files, or drag & drop here",dropHint:"Lock any files · Unlock .flock files · Multiple files supported",pw:"Password",pw2:"Confirm password (locking only)",pw2Hint:"Type the same password again when locking.",lock:"🔒 Lock files",unlock:"🔓 Unlock files",warnTitle:"Forgotten password = file lost forever.",warn:"There is no recovery and nobody can open it for you. Keep your original files safe — File Locker never deletes them.",footer:"AES-256-GCM · PBKDF2-SHA-256 (600,000 rounds) · No server · No tracking",choose:"Please choose at least one file first.",enterPw:"Please enter a password.",mismatch:"Passwords do not match. Please type the same password twice.",weak:"Password is too weak. Use at least 8 characters with letters and numbers.",notFlock:"is not a File Locker (.flock) file.",wrong:"Wrong password, or file changed/damaged. Nothing was output for:",doneLock:"Locked ✅ Download button ready:",doneUnlock:"Unlocked ✅ Download button ready:",download:"⬇️ Download",working:"Working… please wait.",strength:["Very weak","Weak","Okay","Strong","Very strong"],files:"file(s) selected"},
+ ta:{sub:"Password vachu files-a offline-la protect pannunga. Edhuvum indha device-a vittu veliya pogadhu.",drop:"Files choose panna tap pannunga, illa inga drag & drop pannunga",dropHint:"Endha file-um lock pannalam · .flock files unlock pannalam · Pala files support iruku",pw:"Password",pw2:"Password marupadiyum type pannunga (lock panna mattum)",pw2Hint:"Lock pandrappo adhe password-a rendu thadava type pannunga.",lock:"🔒 Files lock pannu",unlock:"🔓 Files unlock pannu",warnTitle:"Password marandha file eppovum kidaikadhu.",warn:"Recovery kedayadhu, yaaralum open panna mudiyadhu. Original files-a safe-aa vechukonga — File Locker adha delete pannadhu.",footer:"AES-256-GCM · PBKDF2-SHA-256 (600,000 rounds) · Server illa · Tracking illa",choose:"Mudhal-la oru file-avadhu choose pannunga.",enterPw:"Password type pannunga.",mismatch:"Rendu password-um onnu illa. Adhe password-a rendu thadava type pannunga.",weak:"Password romba weak. Kurainjadhu 8 characters, letters + numbers use pannunga.",notFlock:"File Locker (.flock) file illa.",wrong:"Password thappu, illa file change/damage aayidhu. Output edhuvum varala:",doneLock:"Lock aayidhu ✅ Download button ready:",doneUnlock:"Unlock aayidhu ✅ Download button ready:",download:"⬇️ Download pannu",working:"Work nadakudhu… konjam wait pannunga.",strength:["Romba weak","Weak","Okay","Strong","Romba strong"],files:"file(s) choose panniyachu"}
 };
 function applyLang(){
   document.documentElement.lang=lang==="ta"?"ta":"en";
@@ -125,9 +128,11 @@ async function deriveKey(pw,salt){
 }
 function download(bytes,name){
   const url=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));
-  const a=document.createElement("a");a.href=url;a.download=name;
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  const a=document.createElement("a");
+  a.href=url;a.download=name;a.className="dl-btn";
+  a.textContent=T[lang].download+" — "+name;
+  $("downloads").appendChild(a);
+  a.scrollIntoView({behavior:"smooth",block:"center"});
 }
 async function lockOne(f,pw){
   const data=new Uint8Array(await f.arrayBuffer());
@@ -165,7 +170,7 @@ async function run(mode){
     if(pw.length<8||score(pw)<1)return say(T[lang].weak,"err");
     if(pw!==$("pw2").value)return say(T[lang].mismatch,"err");
   }
-  busy(true);say(T[lang].working);
+  busy(true);$("downloads").innerHTML="";say(T[lang].working);
   const done=[],errors=[];
   for(const f of files){
     try{done.push(mode==="lock"?await lockOne(f,pw):await unlockOne(f,pw));}
