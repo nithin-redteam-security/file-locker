@@ -135,7 +135,8 @@ function download(bytes,name){
   a.addEventListener("click",async e=>{
     // iOS Safari ignores <a download> for blobs: use the share sheet to save to Files.
     const file=new File([blob],name,{type:"application/octet-stream"});
-    if(navigator.canShare && navigator.canShare({files:[file]})){
+    const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    if(isIOS && navigator.canShare && navigator.canShare({files:[file]})){
       e.preventDefault();
       try{await navigator.share({files:[file],title:name});}
       catch(err){ if(err && err.name!=="AbortError"){ window.open(url,"_blank"); } }
