@@ -127,10 +127,20 @@ async function deriveKey(pw,salt){
   return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:ITERATIONS,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
 }
 function download(bytes,name){
-  const url=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));
+  const blob=new Blob([bytes],{type:"application/octet-stream"});
+  const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
   a.href=url;a.download=name;a.className="dl-btn";
   a.textContent=T[lang].download+" — "+name;
+  a.addEventListener("click",async e=>{
+    // iOS Safari ignores <a download> for blobs: use the share sheet to save to Files.
+    const file=new File([blob],name,{type:"application/octet-stream"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      e.preventDefault();
+      try{await navigator.share({files:[file],title:name});}
+      catch(err){ if(err && err.name!=="AbortError"){ window.open(url,"_blank"); } }
+    }
+  });
   $("downloads").appendChild(a);
   a.scrollIntoView({behavior:"smooth",block:"center"});
 }
